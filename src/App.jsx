@@ -44,6 +44,8 @@ function App() {
             {/* Ancienne page Commission : les liens existants mènent au portfolio */}
             <Route path="/commission" element={<Navigate to="/portfolio" replace />} />
             <Route path="/account" element={<Account />} />
+            {/* Aperçu en direct, chargé en iframe par l'admin */}
+            <Route path="/preview/illustration" element={<PreviewIllustration />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/checkout/success" element={<CheckoutSuccess />} />
             <Route path="/checkout/cancel" element={<CheckoutCancel />} />

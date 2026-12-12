@@ -12,6 +12,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Heart, Truck, Package, CheckCircle } from "lucide-react";
 import { ContentfulService } from "../services/api";
+import { formatRichText } from "../services/richTextFormatter";
 
 // Allowed origin for postMessage (your admin domain)
 const ADMIN_ORIGIN =
@@ -53,11 +54,13 @@ export default function PreviewIllustration() {
         prix: payload.prix ?? 0,
         category: payload.category ?? "",
         tag: payload.tag ?? [],
-        image: payload.imageAsset ?? null,
+        image: payload.imageUrl ?? null,
       });
     }
 
     window.addEventListener("message", onMessage);
+    // Signale à l'admin qu'on écoute : il renvoie alors l'état du formulaire
+    window.parent?.postMessage({ type: "NYMPHE_PREVIEW_READY" }, ADMIN_ORIGIN);
     return () => window.removeEventListener("message", onMessage);
   }, [id, isPreview]);
 
@@ -73,9 +76,11 @@ export default function PreviewIllustration() {
     );
   }
 
-  const imageUrl = product.image?.url
-    ? `${product.image.url}?w=700&fm=webp&q=85`
-    : null;
+  // `image` est une URL : Contentful (on force une taille d'affichage)
+  // ou data URL d'une image choisie dans l'admin, pas encore envoyée
+  const imageUrl = product.image?.includes("ctfassets.net")
+    ? `${product.image.split("?")[0]}?w=800&fm=webp&q=85`
+    : product.image;
 
   return (
     <>
@@ -161,12 +166,12 @@ export default function PreviewIllustration() {
             <hr className="product-detail-divider" />
 
             {product.description && (
-              <p
+              <div
                 className="product-detail-desc"
                 style={{ transition: "all 0.2s ease" }}
               >
-                {product.description}
-              </p>
+                {formatRichText(product.description)}
+              </div>
             )}
 
             {/* Tags */}
